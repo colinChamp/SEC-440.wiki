@@ -41,12 +41,13 @@ rule 10 {
  rule 20 {
      description SSH
      destination {
-         port 22
+         port 2022
      }
      inbound-interface eth0
      protocol tcp
      translation {
          address 10.0.5.100
+         port 22
      }
  }
 ```
