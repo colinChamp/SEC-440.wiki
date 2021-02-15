@@ -145,3 +145,4 @@ net.ipv4.ip_nonlocal_bind=1
 Restarted with sudo sysctl -p
 
 # Reflection
+Honestly this lab was super exciting for me as I self host a website and am always curious to learn more about availability. Keepalive Daemon also seems to be something that might be crucial for larger networks and frankly I'm kind of upset this is the first I've heard about it. Not only is it dumb easy to setup but it seems extremely flexible and easy to automate. The only part of this lab I really struggled with was HAProxy and IP binding. While it makes sense why the service can't bond to a non-local IP I was hoping it would just work. As for netplan I prefer config files to automated services a lot of the time because of customization, additionally my home hypervisor is proxmox, which is Debian based, so I have some experience with it already. 
