@@ -137,9 +137,11 @@ vrrp_instance VI_1 {
         10.0.6.10/24
     }
 }
+```
 ### /etc/sysctl.conf
 ```
 net.ipv4.ip_nonlocal_bind=1
 ```
 Restarted with sudo sysctl -p
+
 # Reflection
