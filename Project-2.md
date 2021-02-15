@@ -19,7 +19,7 @@ Name       Interface      VRID  State      Priority
 ---------  -----------  ------  -------  ---------- 
 langroup9  eth1             59  MASTER          100
 wangroup9  eth0            159  MASTER          100
-optgroup9 | eth2 | 118 | MASTER | 100
+optgroup9  eth2            118  MASTER          100
 ```
 ## NAT Source
 ```
