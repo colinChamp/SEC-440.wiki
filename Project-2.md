@@ -87,12 +87,59 @@ route 0.0.0.0/0 {
      listen-address 10.0.6.1
  }
 ```
-# web01 configs
-## SSH Changes
+# HAProxy Servers Config
+## ha1-colin
+### /etc/haproxy/haproxy.cfg
 ```
-PermitRootLogin no
-Match User colin
-	AuthenticationMethods publickey,password
-```
+frontend www-http
+    bind 10.0.6.10:80
+    mode tcp
+    default_backend www-http-back
 
+backend www-http-back
+    balance roundrobin
+        server web01 10.0.5.100:80
+        server web02 10.0.5.101:80
+```
+### /etc/keepalived/keeplived/conf
+```
+vrrp_instance VI_1 {
+    state MASTER
+    interface ens160
+    virtual_router_id 51
+    priority 255
+    virtual_ipaddress {
+        10.0.6.10/24
+    }
+}
+```
+## ha2-colin
+### /etc/haproxy/haproxy.cfg
+```
+frontend www-http
+    bind 10.0.6.10:80
+    mode tcp
+    default_backend www-http-back
+
+backend www-http-back
+    balance roundrobin
+        server web01 10.0.5.100:80
+        server web02 10.0.5.101:80
+```
+### /etc/keepalived/keeplived/conf
+```
+vrrp_instance VI_1 {
+    state BACKUP
+    interface ens160
+    virtual_router_id 51
+    priority 254
+    virtual_ipaddress {
+        10.0.6.10/24
+    }
+}
+### /etc/sysctl.conf
+```
+net.ipv4.ip_nonlocal_bind=1
+```
+Restarted with sudo sysctl -p
 # Reflection
