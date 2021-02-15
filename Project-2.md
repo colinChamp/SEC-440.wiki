@@ -11,3 +11,74 @@ web02-colin | eth0 | 10.0.5.101/24
 ha1-colin | eth0 | 10.0.6.11/24
 ha2-colin | eth0 | 10.0.6.12/24
 haVRRP | OPT | 10.0.6.10/24
+
+# vyos configs
+## VRRP
+```
+Name       Interface      VRID  State      Priority
+---------  -----------  ------  -------  ---------- 
+langroup9  eth1             59  MASTER          100
+wangroup9  eth0            159  MASTER          100
+```
+## NAT Source
+```
+rule 10 {
+     description LAN
+     outbound-interface eth0
+     source {
+         address 10.0.5.0/24
+     }
+     translation {
+         address masquerade
+     }
+ }
+```
+## NAT Destination
+```
+rule 10 {
+     description HTTP
+     destination {
+         port 80
+     }
+     inbound-interface eth0
+     protocol tcp
+     translation {
+         address 10.0.5.100
+     }
+ }
+ rule 20 {
+     description SSH
+     destination {
+         port 2022
+     }
+     inbound-interface eth0
+     protocol tcp
+     translation {
+         address 10.0.5.100
+         port 22
+     }
+ }
+```
+## Protocols Static
+```
+route 0.0.0.0/0 {
+     next-hop 10.0.17.2 {
+     }
+ }
+```
+## DNS Forwarding
+```
+ forwarding {
+     allow-from 10.0.5.0/24
+     listen-address 10.0.5.1
+ }
+```
+# web01 configs
+## SSH Changes
+```
+PermitRootLogin no
+Match User colin
+	AuthenticationMethods publickey,password
+```
+
+# Reflection
