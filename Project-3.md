@@ -1,1 +1,2 @@
 # Ransomware
+Powershell and python
