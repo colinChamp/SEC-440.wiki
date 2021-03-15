@@ -225,6 +225,8 @@ Restarted with sudo sysctl -p
 * `CREATE USER 'wikiuser'@'%' IDENTIFIED BY 'password';`
 * `GRANT ALL PRIVILEGES ON WIKIJS.* TO wikiuser;`
 * `EXIT;`
+
+#### Clone specific configs
 * At this point make sure the wikidump.sql from u1 is in your working directory
 * `mysql WIKIJS < wikidump.sql`
 * `mysql -u root -p -h localhost`, password is blank by default
@@ -273,6 +275,8 @@ Restarted with sudo sysctl -p
 * `CREATE USER 'wikiuser'@'%' IDENTIFIED BY 'password';`
 * `GRANT ALL PRIVILEGES ON WIKIJS.* TO wikiuser;`
 * `EXIT;`
+
+#### Clone specific configs
 * At this point make sure the wikidump.sql from u1 is in your working directory
 * `mysql WIKIJS < wikidump.sql`
 * `mysql -u root -p -h localhost`, password is blank by default
