@@ -167,6 +167,8 @@ vrrp_instance VI_2 {
 ```
 ### MariaDB
 * `sudo apt update && sudo apt install mariadb`
+* `sudo systemctl start mariadb`
+* `sudo systemctl enable mariadb`
 * Open `/etc/mysql/mariadb.conf.d/50-server.cnf` in a text editor
 * Uncomment `#port = 3306` to look like `port = 3306`
 * Comment out `bind-address = 127.0.0.1` to `#bind-address = 127.0.0.1`
@@ -214,6 +216,8 @@ net.ipv4.ip_nonlocal_bind=1
 Restarted with sudo sysctl -p
 ### MariaDB
 * `sudo apt update && sudo apt install mariadb`
+* `sudo systemctl start mariadb`
+* `sudo systemctl enable mariadb`
 * Open `/etc/mysql/mariadb.conf.d/50-server.cnf` in a text editor
 * Uncomment `#port = 3306` to look like `port = 3306`
 * Comment out `bind-address = 127.0.0.1` to `#bind-address = 127.0.0.1`
@@ -264,6 +268,8 @@ net.ipv4.ip_nonlocal_bind=1
 Restarted with sudo sysctl -p
 ### MariaDB
 * `sudo apt update && sudo apt install mariadb`
+* `sudo systemctl start mariadb`
+* `sudo systemctl enable mariadb`
 * Open `/etc/mysql/mariadb.conf.d/50-server.cnf` in a text editor
 * Uncomment `#port = 3306` to look like `port = 3306`
 * Comment out `bind-address = 127.0.0.1` to `#bind-address = 127.0.0.1`
@@ -293,3 +299,16 @@ CHANGE MASTER TO
 ```
 * `START SLAVE;`
 * `SHOW SLAVE STATUS;`, provided not errors in table it worked
+
+# Web server configs
+## web01/02-colin
+* `sudo apt update && sudo apt install docker`
+* `sudo systemctl start docker`
+* `sudo systemctl enable docker`
+* `docker pull requarks/wiki`
+* `docker run -d -p 8080:3000 --name wiki --restart unless-stopped -e "DB_TYPE=mariadb" -e "DB_HOST=10.0.5.205" -e "DB_PORT=3306" -e "DB_USER=wikiuser" -e "DB_PASS=password" -e "DB_NAME=WIKIJS" requarks/wiki:2`
+* `docker ps` to check status
+* `docker stop wiki` to stop container
+* `docker start wiki` to restart container
+* `sudo firewall-cmd --add-port=8080/tcp --permanent`
+* `sudo firewall-cmd --reload`
