@@ -116,19 +116,18 @@ backend www-http-back
     balance roundrobin
         server web01 10.0.5.100:80
         server web02 10.0.5.101:80
+
+frontend wikijs
+    bind 10.0.6.10:8080
+    mode tcp
+    default_backend wikijs-back
+
+backend wikijs-back
+    balance roundrobin
+        server web01 10.0.5.100:8080
+        server web02 10.0.5.101:8080
 ```
-### /etc/keepalived/keepalived.conf
-```
-vrrp_instance VI_1 {
-    state MASTER
-    interface ens160
-    virtual_router_id 51
-    priority 255
-    virtual_ipaddress {
-        10.0.6.10/24
-    }
-}
-```
+
 ## ha2-colin
 ### /etc/haproxy/haproxy.cfg
 ```
@@ -141,16 +140,70 @@ backend www-http-back
     balance roundrobin
         server web01 10.0.5.100:80
         server web02 10.0.5.101:80
+
+frontend wikijs
+    bind 10.0.6.10:8080
+    mode tcp
+    default_backend wikijs-back
+
+backend wikijs-back
+    balance roundrobin
+        server web01 10.0.5.100:8080
+        server web02 10.0.5.101:8080
 ```
+# DB Server config
+## u1-colin
 ### /etc/keepalived/keepalived.conf
 ```
-vrrp_instance VI_1 {
+vrrp_instance VI_2 {
+    state MASTER
+    interface ens160
+    virtual_router_id 52
+    priority 255
+    virtual_ipaddress {
+        10.0.5.205/24
+    }
+}
+```
+### MariaDB
+* `sudo apt update && sudo apt install mariadb`
+* Open `/etc/mysql/mariadb.conf.d/50-server.cnf` in a text editor
+* Uncomment `#port = 3306` to look like `port = 3306`
+* Comment out `bind-address = 127.0.0.1` to `#bind-address = 127.0.0.1`
+* Save and exit
+* Open /etc/mysqld/my.cnf
+* Add
+```
+[mariadb]
+log-bin
+server_id=1
+log-basename=master1
+binlog-format=mixed
+```
+* Save and exit
+* `sudo systemctl restart mariadb`
+* `mysql -u root -p -h localhost`, password is blank by default
+* `CREATE DATABASE WIKIJS;`
+* `CREATE USER 'wikiuser'@'%' IDENTIFIED BY 'password';`
+* `GRANT ALL PRIVILEGES ON WIKIJS.* TO wikiuser;`
+#### Master specific configs
+* `CREATE USER 'replication_user'@'%' IDENTIFIED BY 'bigs3cret';`
+* `GRANT REPLICATION SLAVE ON *.* TO 'replication_user'@'%';`
+* `EXIT;`
+* `mysqldump WIKIJS > wikidump.sql`
+* `scp wikidump.sql champuser@10.0.5.201:/home/champuser`
+* `scp wikidump.sql champuser@10.0.5.202:/home/champuser`
+
+## u2-colin
+### /etc/keepalived/keepalived.conf
+```
+vrrp_instance VI_2 {
     state BACKUP
     interface ens160
-    virtual_router_id 51
+    virtual_router_id 52
     priority 254
     virtual_ipaddress {
-        10.0.6.10/24
+        10.0.5.205/24
     }
 }
 ```
@@ -159,3 +212,80 @@ vrrp_instance VI_1 {
 net.ipv4.ip_nonlocal_bind=1
 ```
 Restarted with sudo sysctl -p
+### MariaDB
+* `sudo apt update && sudo apt install mariadb`
+* Open `/etc/mysql/mariadb.conf.d/50-server.cnf` in a text editor
+* Uncomment `#port = 3306` to look like `port = 3306`
+* Comment out `bind-address = 127.0.0.1` to `#bind-address = 127.0.0.1`
+* Add line `server_id = 2` anywhere under `[mysqld]`
+* Save and exit
+* `sudo systemctl restart mariadb`
+* `mysql -u root -p -h localhost`, password is blank by default
+* `CREATE DATABASE WIKIJS;`
+* `CREATE USER 'wikiuser'@'%' IDENTIFIED BY 'password';`
+* `GRANT ALL PRIVILEGES ON WIKIJS.* TO wikiuser;`
+* `EXIT;`
+* At this point make sure the wikidump.sql from u1 is in your working directory
+* `mysql WIKIJS < wikidump.sql`
+* `mysql -u root -p -h localhost`, password is blank by default
+* Configure connection to master
+```
+CHANGE MASTER TO
+  MASTER_HOST='10.0.5.200',
+  MASTER_USER='replication_user',
+  MASTER_PASSWORD='bigs3cret',
+  MASTER_PORT=3306,
+  MASTER_LOG_FILE='master1-bin.000001',
+  MASTER_LOG_POS=671,
+  MASTER_CONNECT_RETRY=10;
+```
+* `START SLAVE;`
+* `SHOW SLAVE STATUS;`, provided not errors in table it worked
+
+## u3-colin
+### /etc/keepalived/keepalived.conf
+```
+vrrp_instance VI_2 {
+    state BACKUP
+    interface ens160
+    virtual_router_id 52
+    priority 253
+    virtual_ipaddress {
+        10.0.5.205/24
+    }
+}
+```
+### /etc/sysctl.conf
+```
+net.ipv4.ip_nonlocal_bind=1
+```
+Restarted with sudo sysctl -p
+### MariaDB
+* `sudo apt update && sudo apt install mariadb`
+* Open `/etc/mysql/mariadb.conf.d/50-server.cnf` in a text editor
+* Uncomment `#port = 3306` to look like `port = 3306`
+* Comment out `bind-address = 127.0.0.1` to `#bind-address = 127.0.0.1`
+* Add line `server_id = 3` anywhere under `[mysqld]`
+* Save and exit
+* `sudo systemctl restart mariadb`
+* `mysql -u root -p -h localhost`, password is blank by default
+* `CREATE DATABASE WIKIJS;`
+* `CREATE USER 'wikiuser'@'%' IDENTIFIED BY 'password';`
+* `GRANT ALL PRIVILEGES ON WIKIJS.* TO wikiuser;`
+* `EXIT;`
+* At this point make sure the wikidump.sql from u1 is in your working directory
+* `mysql WIKIJS < wikidump.sql`
+* `mysql -u root -p -h localhost`, password is blank by default
+* Configure connection to master, note MASTER_LOG_FILE and MASTER_LOG_POS will be different for you, to find those run `SHOW MASTER STATUS;` and note the file name and position
+```
+CHANGE MASTER TO
+  MASTER_HOST='10.0.5.200',
+  MASTER_USER='replication_user',
+  MASTER_PASSWORD='bigs3cret',
+  MASTER_PORT=3306,
+  MASTER_LOG_FILE='master1-bin.000001',
+  MASTER_LOG_POS=671,
+  MASTER_CONNECT_RETRY=10;
+```
+* `START SLAVE;`
+* `SHOW SLAVE STATUS;`, provided not errors in table it worked
