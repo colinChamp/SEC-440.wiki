@@ -62,6 +62,18 @@ rule 10 {
          address 10.0.6.10
      }
  }
+rule 11 {
+     description WIKIJS
+     destination {
+         port 8080
+     }
+     inbound-interface eth0
+     protocol tcp
+     translation {
+         address 10.0.6.10
+     }
+ }
+
  rule 20 {
      description SSH
      destination {
