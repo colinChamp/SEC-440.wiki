@@ -117,7 +117,7 @@ backend www-http-back
         server web01 10.0.5.100:80
         server web02 10.0.5.101:80
 ```
-### /etc/keepalived/keeplived/conf
+### /etc/keepalived/keepalived.conf
 ```
 vrrp_instance VI_1 {
     state MASTER
@@ -142,7 +142,7 @@ backend www-http-back
         server web01 10.0.5.100:80
         server web02 10.0.5.101:80
 ```
-### /etc/keepalived/keeplived/conf
+### /etc/keepalived/keepalived.conf
 ```
 vrrp_instance VI_1 {
     state BACKUP
