@@ -11,9 +11,9 @@ web02-colin | eth0 | 10.0.5.101/24
 ha1-colin | eth0 | 10.0.6.11/24
 ha2-colin | eth0 | 10.0.6.12/24
 haVRRP | OPT | 10.0.6.10/24
-u1-colin | LAN | 10.0.5.200/24
-u2-colin | LAN | 10.0.5.201/24
-u3-colin | LAN | 10.0.5.202/24
+u1-colin | ens160 | 10.0.5.200/24
+u2-colin | ens160 | 10.0.5.201/24
+u3-colin | ens160 | 10.0.5.202/24
 uVRRP | LAN | 10.0.5.205/24
 
 # vyos configs
