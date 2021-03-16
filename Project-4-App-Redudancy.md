@@ -312,3 +312,6 @@ CHANGE MASTER TO
 * `docker start wiki` to restart container
 * `sudo firewall-cmd --add-port=8080/tcp --permanent`
 * `sudo firewall-cmd --reload`
+
+# Reflection
+This lab was fun for me because it reminded me a lot of the wordpress project from my second semester here at Champlain. Being able to see how much I've learned in a tangible way was super satisfying. I chose wiki.js for a few reasons. One, it had good and easy to read documentation. Two, it supported pretty much all SQL backends equally. And three, it had a docker image. While spinning it up from source would have been fun I went with docker because it's quickly becoming the industry standard and is super portable, and its easy. For my backend I did MariaDB purely because it had the best replication documentation. Throw that together with keepalived and badabing bada boom there's a wikijs server simple as. One fun little bug I ran into during my demo was issues with running my ha-proxy config for wikijs in round robin. By doing this half the time the page wouldn't load and the other half a blank page was cached in my browser so to load the actual webpage I would have to restart my browser. But despite that the page would still technically load so it works as intended on the backend.
